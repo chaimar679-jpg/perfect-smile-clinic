@@ -1,0 +1,19 @@
+import { NextResponse } from "next/server";
+import { allSlots, schedule } from "@/lib/content";
+import { countForSlot, isBlocked } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request: Request) {
+  const date = new URL(request.url).searchParams.get("date") ?? "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return NextResponse.json({ error: "invalid_date" }, { status: 400 });
+  }
+  const slots = await Promise.all(
+    allSlots().map(async (time) => ({
+      time,
+      available: !(await isBlocked(date, time)) && (await countForSlot(date, time)) < schedule.capacityPerSlot,
+    }))
+  );
+  return NextResponse.json({ date, slots });
+}
