@@ -5,3 +5,7 @@ data/*.db-*
 .env.local
 *.log
 .DS_Store
+
+# local backups
+_original_backup/
+*.original
