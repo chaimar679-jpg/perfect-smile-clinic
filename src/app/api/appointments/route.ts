@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { allSlots, clinic, schedule } from "@/lib/content";
 import { countForSlot, createAppointment, isBlocked, listAppointments, normalizePhone } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
+import { notifyNewBooking } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,9 @@ function validDate(value: string) {
 
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  return NextResponse.json({ appointments: await listAppointments() });
+  const appointments = await listAppointments();
+  const unread = appointments.filter((a) => !a.is_read).length;
+  return NextResponse.json({ appointments, unread });
 }
 
 export async function POST(request: Request) {
@@ -58,5 +61,15 @@ export async function POST(request: Request) {
     notes: notes || null,
   });
 
-  return NextResponse.json({ reference: appointment.reference, appointment }, { status: 201 });
+  // Automatic WhatsApp notification (independent from booking save).
+  // We await with internal retry; booking is already saved.
+  let notification: { status: string; error?: string } = { status: "pending" };
+  try {
+    const r = await notifyNewBooking(appointment);
+    notification = { status: r.status, error: r.error };
+  } catch (e) {
+    notification = { status: "failed", error: e instanceof Error ? e.message : "Notification error" };
+  }
+
+  return NextResponse.json({ reference: appointment.reference, appointment, notification }, { status: 201 });
 }

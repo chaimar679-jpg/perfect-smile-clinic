@@ -100,13 +100,13 @@ export default function BookingForm() {
     );
     return (
       <div className="card mx-auto max-w-2xl p-8 text-center sm:p-12">
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-teal-50 text-teal-600">
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-brand-600">
           <CheckCircle2 className="h-10 w-10" />
         </div>
         <h2 className="text-3xl font-black text-ink">{t("book.successTitle")}</h2>
-        <p className="mx-auto mt-4 max-w-md text-sm font-medium leading-8 text-teal-950/55">{t("book.successDesc")}</p>
-        <div className="mx-auto mt-7 max-w-xs rounded-3xl border border-dashed border-gold-400/60 bg-gold-300/10 p-5">
-          <div className="text-[11px] font-black text-gold-600">{t("book.reference")}</div>
+        <p className="mx-auto mt-4 max-w-md text-sm font-medium leading-8 text-ink/55">{t("book.successDesc")}</p>
+        <div className="mx-auto mt-7 max-w-xs rounded-3xl border border-dashed border-brand-300/60 bg-brand-50 p-5">
+          <div className="text-[11px] font-black text-brand-600">{t("book.reference")}</div>
           <div className="mt-1 text-3xl font-black tracking-wider text-ink" dir="ltr">{reference}</div>
         </div>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -115,7 +115,7 @@ export default function BookingForm() {
           </a>
           <Link href="/track" className="btn-ghost">{t("book.track")}</Link>
         </div>
-        <button onClick={() => { setReference(""); setForm({ full_name: "", phone: "", email: "", service: "", notes: "" }); setDate(""); setTime(""); }} className="mt-6 text-xs font-black text-teal-700 underline underline-offset-4">
+        <button onClick={() => { setReference(""); setForm({ full_name: "", phone: "", email: "", service: "", notes: "" }); setDate(""); setTime(""); }} className="mt-6 text-xs font-black text-brand-700 underline underline-offset-4">
           {t("book.again")}
         </button>
       </div>
@@ -131,8 +131,8 @@ export default function BookingForm() {
           { n: "03", label: lang === "ar" ? "التأكيد" : lang === "fr" ? "Confirmation" : "Confirmation" },
         ].map((s) => (
           <div key={s.n} className="rounded-2xl bg-mist px-3 py-3 text-center">
-            <div className="text-[10px] font-black text-gold-500" dir="ltr">{s.n}</div>
-            <div className="mt-0.5 text-[11px] font-bold text-teal-900/60">{s.label}</div>
+            <div className="text-[10px] font-black text-brand-500" dir="ltr">{s.n}</div>
+            <div className="mt-0.5 text-[11px] font-bold text-ink/60">{s.label}</div>
           </div>
         ))}
       </div>
@@ -162,7 +162,7 @@ export default function BookingForm() {
           <input className="field" type="date" min={min} max={max} value={date} onChange={(e) => setDate(e.target.value)} required />
           <div className="mt-2 flex gap-2">
             {quickLabels[lang].map((label, i) => (
-              <button type="button" key={label} onClick={() => setDate(addDays(i))} className="rounded-full bg-teal-50 px-3 py-1 text-[10px] font-black text-teal-700 transition hover:bg-teal-100">
+              <button type="button" key={label} onClick={() => setDate(addDays(i))} className="rounded-full bg-brand-50 px-3 py-1 text-[10px] font-black text-brand-700 transition hover:bg-brand-100">
                 {label}
               </button>
             ))}
@@ -170,29 +170,29 @@ export default function BookingForm() {
         </div>
         <div>
           <label className="label">{t("book.time")} *</label>
-          <div className="flex h-[52px] items-center gap-2 rounded-2xl border border-teal-900/10 bg-white px-4">
-            <Clock3 className="h-4 w-4 text-teal-500" />
+          <div className="flex h-[52px] items-center gap-2 rounded-2xl border border-brand-900/10 bg-white px-4">
+            <Clock3 className="h-4 w-4 text-brand-500" />
             <select className="w-full bg-transparent text-sm font-bold outline-none disabled:opacity-50" value={time} onChange={(e) => setTime(e.target.value)} disabled={!date || loadingSlots} required>
               <option value="">{loadingSlots ? t("common.loading") : t("book.timePh")}</option>
               {slots.filter((s) => s.available).map((s) => <option key={s.time} value={s.time} dir="ltr">{s.time}</option>)}
             </select>
-            <Chevron className="h-4 w-4 text-teal-400" />
+            <Chevron className="h-4 w-4 text-brand-400" />
           </div>
         </div>
 
         <div className="sm:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <label className="label !mb-0">{t("book.slotsTitle")}</label>
-            <span className="flex items-center gap-1.5 text-[10px] font-bold text-teal-600/60"><Sparkles className="h-3 w-3" /> {localized(clinic.hours, lang)}</span>
+            <span className="flex items-center gap-1.5 text-[10px] font-bold text-ink/45"><Sparkles className="h-3 w-3" /> {localized(clinic.hours, lang)}</span>
           </div>
           {!date ? (
-            <div className="rounded-2xl border border-dashed border-teal-900/10 p-5 text-center text-xs font-bold text-teal-900/40">{t("book.chooseDate")}</div>
+            <div className="rounded-2xl border border-dashed border-teal-900/10 p-5 text-center text-xs font-bold text-ink/40">{t("book.chooseDate")}</div>
           ) : loadingSlots ? (
-            <div className="flex items-center justify-center gap-2 py-6 text-xs font-bold text-teal-600"><Loader2 className="h-4 w-4 animate-spin" /> {t("common.loading")}</div>
+            <div className="flex items-center justify-center gap-2 py-6 text-xs font-bold text-brand-600"><Loader2 className="h-4 w-4 animate-spin" /> {t("common.loading")}</div>
           ) : slots.every((s) => !s.available) ? (
-            <div className="rounded-2xl border border-dashed border-gold-400/40 bg-gold-300/10 p-5 text-center text-xs font-bold text-gold-600">{t("book.noSlots")}</div>
+            <div className="rounded-2xl border border-dashed border-gold-400/40 bg-gold-300/10 p-5 text-center text-xs font-bold text-brand-600">{t("book.noSlots")}</div>
           ) : (
-            <div className="grid max-h-52 grid-cols-4 gap-2 overflow-y-auto rounded-2xl border border-teal-900/5 bg-mist p-3 sm:grid-cols-6">
+            <div className="grid max-h-52 grid-cols-4 gap-2 overflow-y-auto rounded-2xl border border-brand-100 bg-brand-50/40 p-3 sm:grid-cols-6">
               {slots.map((s) => (
                 <button
                   type="button"
@@ -201,10 +201,10 @@ export default function BookingForm() {
                   onClick={() => setTime(s.time)}
                   className={`rounded-xl px-1 py-2 text-[11px] font-black transition ${
                     time === s.time
-                      ? "bg-teal-700 text-white shadow"
+                      ? "bg-brand-500 text-white shadow"
                       : s.available
-                        ? "bg-white text-teal-800 hover:bg-teal-100"
-                        : "cursor-not-allowed bg-transparent text-teal-900/25 line-through"
+                        ? "bg-white text-brand-800 hover:bg-brand-50"
+                        : "cursor-not-allowed bg-transparent text-ink/25 line-through"
                   }`}
                   dir="ltr"
                 >
@@ -227,9 +227,10 @@ export default function BookingForm() {
         {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <CalendarDays className="h-5 w-5" />}
         {sending ? t("book.sending") : t("book.submit")}
       </button>
-      <p className="mt-4 flex items-center justify-center gap-2 text-center text-[11px] font-semibold text-teal-900/40">
-        <ShieldCheck className="h-3.5 w-3.5 text-teal-500" /> {t("book.privacy")}
+      <p className="mt-4 flex items-center justify-center gap-2 text-center text-[11px] font-semibold text-ink/40">
+        <ShieldCheck className="h-3.5 w-3.5 text-brand-500" /> {t("book.privacy")}
       </p>
+      <p className="mt-2 text-center text-[11px] font-semibold text-brand-700/70">{t("book.whatsappNote")}</p>
     </form>
   );
 }

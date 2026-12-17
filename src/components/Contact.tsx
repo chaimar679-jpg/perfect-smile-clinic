@@ -20,18 +20,18 @@ export default function Contact() {
         <div>
           <span className="eyebrow">{t("contact.eyebrow")} ✦</span>
           <h2 className="section-title mt-2">{t("contact.title")}</h2>
-          <p className="mt-4 max-w-md text-sm font-medium leading-8 text-teal-950/55">{t("contact.desc")}</p>
+          <p className="mt-4 max-w-md text-sm font-medium leading-8 text-ink/55">{t("contact.desc")}</p>
 
           <div className="mt-8 space-y-3">
             {cards.map((c) => (
-              <div key={c.label} className="flex items-start gap-4 rounded-3xl border border-teal-900/5 bg-mist p-5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-teal-700 shadow-sm">
+              <div key={c.label} className="flex items-start gap-4 rounded-3xl border border-brand-100 bg-brand-50/50 p-5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-sm">
                   <c.icon className="h-5 w-5" />
                 </span>
                 <div>
-                  <div className="text-[11px] font-black text-teal-600/70">{c.label}</div>
+                  <div className="text-[11px] font-black text-brand-600/70">{c.label}</div>
                   {c.href ? (
-                    <a href={c.href} target="_blank" rel="noreferrer" dir={c.dir} className="mt-1 block text-sm font-bold leading-7 text-ink hover:text-teal-700">
+                    <a href={c.href} target="_blank" rel="noreferrer" dir={c.dir} className="mt-1 block text-sm font-bold leading-7 text-ink hover:text-brand-600">
                       {c.value}
                     </a>
                   ) : (
@@ -55,10 +55,10 @@ export default function Contact() {
           </div>
         </div>
 
-        <div className="relative min-h-[360px] overflow-hidden rounded-[2.5rem] border border-white bg-mist shadow-card">
+        <div className="relative min-h-[360px] overflow-hidden rounded-[2.5rem] border border-brand-100 bg-brand-50/40 shadow-card">
           <iframe
             title="Google Maps"
-            src={`https://www.google.com/maps?q=${encodeURIComponent("Perfect Smile dental clinic Zeralda")}&output=embed`}
+            src={`https://www.google.com/maps?q=${encodeURIComponent("Perfect Smile dental clinic Zéralda Algeria")}&output=embed`}
             className="absolute inset-0 h-full w-full"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
@@ -69,7 +69,7 @@ export default function Contact() {
               { href: clinic.social.instagram, icon: Instagram },
               { href: clinic.social.tiktok, icon: Music2 },
             ].map((s) => (
-              <a key={s.href} href={s.href} target="_blank" rel="noreferrer" className="flex h-9 w-9 items-center justify-center rounded-full text-teal-700 transition hover:bg-teal-50">
+              <a key={s.href} href={s.href} target="_blank" rel="noreferrer" className="flex h-9 w-9 items-center justify-center rounded-full text-brand-600 transition hover:bg-brand-50">
                 <s.icon className="h-4 w-4" />
               </a>
             ))}

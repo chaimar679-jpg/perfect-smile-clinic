@@ -12,7 +12,7 @@ export default function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
   const { lang, setLang } = useLang();
   return (
     <div
-      className={`inline-flex items-center gap-0.5 rounded-full p-1 ${dark ? "border border-white/15 bg-white/10" : "border border-teal-900/10 bg-cream"}`}
+      className={`inline-flex items-center gap-0.5 rounded-full p-1 ${dark ? "border border-white/15 bg-white/10" : "border border-brand-100 bg-brand-50/60"}`}
       aria-label="Language"
     >
       {options.map((o) => (
@@ -22,11 +22,11 @@ export default function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
           className={`min-w-8 rounded-full px-2.5 py-1 text-[11px] font-extrabold transition-all ${
             lang === o.id
               ? dark
-                ? "bg-white text-teal-800 shadow"
-                : "bg-teal-700 text-white shadow"
+                ? "bg-white text-brand-700 shadow"
+                : "bg-brand-500 text-white shadow"
               : dark
                 ? "text-white/70 hover:text-white"
-                : "text-teal-900/50 hover:text-teal-800"
+                : "text-ink/50 hover:text-brand-700"
           }`}
         >
           {o.label}

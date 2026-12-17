@@ -77,37 +77,37 @@ export default function TrackForm() {
 
       {result && (
         <div className="card mt-6 overflow-hidden !p-0">
-          <div className="flex items-center justify-between bg-gradient-to-l from-teal-700 to-teal-900 px-6 py-5 text-white">
+          <div className="flex items-center justify-between bg-gradient-to-l from-brand-500 to-brand-700 px-6 py-5 text-white">
             <div>
               <div className="text-[11px] font-bold text-white/60">{t("track.resultTitle")}</div>
               <div className="mt-1 text-2xl font-black" dir="ltr">{result.reference}</div>
             </div>
-            <span className={`rounded-full px-4 py-2 text-xs font-black ${result.status === "confirmed" ? "bg-[#25D366]/20 text-[#8ff0b2]" : result.status === "cancelled" ? "bg-red-400/20 text-red-100" : "bg-gold-300/20 text-gold-200"}`}>
+            <span className={`rounded-full px-4 py-2 text-xs font-black ${result.status === "confirmed" ? "bg-[#25D366]/20 text-[#8ff0b2]" : result.status === "cancelled" ? "bg-red-400/20 text-red-100" : "bg-white/20 text-white"}`}>
               {statusMap[result.status] ?? result.status}
             </span>
           </div>
           <div className="grid gap-4 p-6 sm:grid-cols-2">
-            <div className="rounded-2xl bg-mist p-4">
-              <div className="text-[10px] font-bold text-teal-600/60">{t("admin.name")}</div>
+            <div className="rounded-2xl bg-brand-50/60 p-4">
+              <div className="text-[10px] font-bold text-brand-600/70">{t("admin.name")}</div>
               <div className="mt-1 font-black text-ink">{result.full_name}</div>
             </div>
-            <div className="rounded-2xl bg-mist p-4">
-              <div className="text-[10px] font-bold text-teal-600/60">{t("admin.service")}</div>
+            <div className="rounded-2xl bg-brand-50/60 p-4">
+              <div className="text-[10px] font-bold text-brand-600/70">{t("admin.service")}</div>
               <div className="mt-1 font-black text-ink">{localized(clinic.services.find((s) => s.id === result.service)?.name ?? clinic.specialty, lang)}</div>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl bg-mist p-4">
-              <CalendarDays className="h-5 w-5 text-teal-600" />
-              <div><div className="text-[10px] font-bold text-teal-600/60">{t("book.date")}</div><div className="font-black" dir="ltr">{result.date}</div></div>
+            <div className="flex items-center gap-3 rounded-2xl bg-brand-50/60 p-4">
+              <CalendarDays className="h-5 w-5 text-brand-500" />
+              <div><div className="text-[10px] font-bold text-brand-600/70">{t("book.date")}</div><div className="font-black" dir="ltr">{result.date}</div></div>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl bg-mist p-4">
-              <Clock3 className="h-5 w-5 text-teal-600" />
-              <div><div className="text-[10px] font-bold text-teal-600/60">{t("book.time")}</div><div className="font-black" dir="ltr">{result.time}</div></div>
+            <div className="flex items-center gap-3 rounded-2xl bg-brand-50/60 p-4">
+              <Clock3 className="h-5 w-5 text-brand-500" />
+              <div><div className="text-[10px] font-bold text-brand-600/70">{t("book.time")}</div><div className="font-black" dir="ltr">{result.time}</div></div>
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-teal-900/5 px-6 py-4">
-            <span className="flex items-center gap-2 text-[11px] font-bold text-teal-900/45"><ShieldCheck className="h-4 w-4" /> {t("book.privacy")}</span>
-            {result.status === "confirmed" && <CheckCircle2 className="h-5 w-5 text-teal-600" />}
-            <Link href="/book" className="text-xs font-black text-teal-700 underline underline-offset-4">{t("book.again")}</Link>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-brand-100 px-6 py-4">
+            <span className="flex items-center gap-2 text-[11px] font-bold text-ink/45"><ShieldCheck className="h-4 w-4" /> {t("book.privacy")}</span>
+            {result.status === "confirmed" && <CheckCircle2 className="h-5 w-5 text-brand-500" />}
+            <Link href="/book" className="text-xs font-black text-brand-700 underline underline-offset-4">{t("book.again")}</Link>
           </div>
         </div>
       )}

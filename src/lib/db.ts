@@ -13,11 +13,26 @@ export type Appointment = {
   time: string;
   notes: string | null;
   status: Status;
+  is_read: boolean;
+  whatsapp_status: "pending" | "sent" | "failed" | "skipped";
+  whatsapp_error: string | null;
+  whatsapp_sent_at: string | null;
   created_at: string;
   updated_at: string;
 };
 
 export type BlockedSlot = { id: number; date: string; time: string };
+export type PatientImage = {
+  id: number;
+  appointment_id: number;
+  kind: "before" | "after" | "xray" | "clinical";
+  note: string | null;
+  taken_at: string | null;
+  mime_type: string;
+  file_name: string;
+  size_bytes: number;
+  created_at: string;
+};
 
 type GlobalWithDb = typeof globalThis & {
   __clinicSql?: ReturnType<typeof neon>;
@@ -54,12 +69,22 @@ async function init() {
         time TEXT NOT NULL,
         notes TEXT,
         status TEXT NOT NULL DEFAULT 'pending',
+        is_read BOOLEAN NOT NULL DEFAULT FALSE,
+        whatsapp_status TEXT NOT NULL DEFAULT 'pending',
+        whatsapp_error TEXT,
+        whatsapp_sent_at TIMESTAMPTZ,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
     await sql`CREATE INDEX IF NOT EXISTS idx_appt_slot ON appointments(date, time)`;
     await sql`CREATE INDEX IF NOT EXISTS idx_appt_phone ON appointments(phone)`;
+    // safe migrations for existing DBs
+    await sql`ALTER TABLE appointments ADD COLUMN IF NOT EXISTS is_read BOOLEAN NOT NULL DEFAULT FALSE`;
+    await sql`ALTER TABLE appointments ADD COLUMN IF NOT EXISTS whatsapp_status TEXT NOT NULL DEFAULT 'pending'`;
+    await sql`ALTER TABLE appointments ADD COLUMN IF NOT EXISTS whatsapp_error TEXT`;
+    await sql`ALTER TABLE appointments ADD COLUMN IF NOT EXISTS whatsapp_sent_at TIMESTAMPTZ`;
+
     await sql`
       CREATE TABLE IF NOT EXISTS blocked_slots (
         id BIGSERIAL PRIMARY KEY,
@@ -68,8 +93,23 @@ async function init() {
         UNIQUE(date, time)
       )
     `;
+
+    await sql`
+      CREATE TABLE IF NOT EXISTS patient_images (
+        id BIGSERIAL PRIMARY KEY,
+        appointment_id BIGINT NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL DEFAULT 'clinical',
+        note TEXT,
+        taken_at TEXT,
+        mime_type TEXT NOT NULL,
+        file_name TEXT NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        data_base64 TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
+    await sql`CREATE INDEX IF NOT EXISTS idx_patient_images_appt ON patient_images(appointment_id, created_at DESC)`;
   })().catch((err) => {
-    // allow retry on next call if init failed (e.g. DB was waking up)
     g.__clinicInit = undefined;
     throw err;
   });
@@ -92,7 +132,7 @@ function row<T>(rows: unknown): T | undefined {
 }
 
 export async function createAppointment(
-  input: Omit<Appointment, "id" | "reference" | "status" | "created_at" | "updated_at">
+  input: Omit<Appointment, "id" | "reference" | "status" | "is_read" | "whatsapp_status" | "whatsapp_error" | "whatsapp_sent_at" | "created_at" | "updated_at">
 ) {
   await init();
   const sql = getSql();
@@ -100,14 +140,14 @@ export async function createAppointment(
     const reference = makeReference();
     try {
       const rows = await sql`
-        INSERT INTO appointments (reference, full_name, phone, email, service, date, time, notes)
-        VALUES (${reference}, ${input.full_name}, ${input.phone}, ${input.email}, ${input.service}, ${input.date}, ${input.time}, ${input.notes})
+        INSERT INTO appointments (reference, full_name, phone, email, service, date, time, notes, status, is_read, whatsapp_status)
+        VALUES (${reference}, ${input.full_name}, ${input.phone}, ${input.email}, ${input.service}, ${input.date}, ${input.time}, ${input.notes}, 'pending', false, 'pending')
         RETURNING *
       `;
       return row<Appointment>(rows) as Appointment;
     } catch (err) {
       const code = (err as { code?: string }).code;
-      if (code === "23505" && attempt < 4) continue; // unique reference collision, retry
+      if (code === "23505" && attempt < 4) continue;
       throw err;
     }
   }
@@ -135,7 +175,7 @@ export async function findAppointment(reference: string, phone: string) {
 
 export async function listAppointments() {
   await init();
-  const rows = await getSql()`SELECT * FROM appointments ORDER BY date DESC, time DESC, id DESC LIMIT 300`;
+  const rows = await getSql()`SELECT * FROM appointments ORDER BY date ASC, time ASC, id DESC LIMIT 500`;
   return rows as Appointment[];
 }
 
@@ -147,6 +187,25 @@ export async function updateStatus(id: number, status: Status) {
     RETURNING *
   `;
   return row<Appointment>(rows as unknown[]);
+}
+
+export async function markAppointmentsRead(ids?: number[]) {
+  await init();
+  const sql = getSql();
+  if (ids && ids.length > 0) {
+    await sql`UPDATE appointments SET is_read = true, updated_at = NOW() WHERE id = ANY(${ids})`;
+  } else {
+    await sql`UPDATE appointments SET is_read = true, updated_at = NOW() WHERE is_read = false`;
+  }
+}
+
+export async function setWhatsappStatus(id: number, status: Appointment["whatsapp_status"], errorMsg?: string | null) {
+  await init();
+  await getSql()`
+    UPDATE appointments
+    SET whatsapp_status = ${status}, whatsapp_error = ${errorMsg ?? null}, whatsapp_sent_at = ${status === "sent" ? new Date().toISOString() : null}, updated_at = NOW()
+    WHERE id = ${id}
+  `;
 }
 
 export async function deleteAppointment(id: number) {
@@ -189,19 +248,33 @@ export async function removeBlocked(id: number) {
   await getSql()`DELETE FROM blocked_slots WHERE id = ${id}`;
 }
 
-export async function stats() {
+export async function addPatientImage(input: { appointment_id: number; kind: PatientImage["kind"]; note: string | null; taken_at: string | null; mime_type: string; file_name: string; size_bytes: number; data_base64: string; }) {
   await init();
-  const sql = getSql();
-  const rows = (await sql`SELECT status, COUNT(*)::int AS n FROM appointments GROUP BY status`) as Array<{
-    status: Status;
-    n: number;
-  }>;
-  const map = Object.fromEntries(rows.map((r) => [r.status, r.n])) as Partial<Record<Status, number>>;
-  const todayRows = (await sql`SELECT COUNT(*)::int AS n FROM appointments WHERE date = to_char(CURRENT_DATE, 'YYYY-MM-DD')`) as Array<{ n: number }>;
-  return {
-    total: Object.values(map).reduce((a, b) => a + (b ?? 0), 0),
-    pending: map.pending ?? 0,
-    confirmed: map.confirmed ?? 0,
-    today: todayRows[0]?.n ?? 0,
-  };
+  const rows = await getSql()`
+    INSERT INTO patient_images (appointment_id, kind, note, taken_at, mime_type, file_name, size_bytes, data_base64)
+    VALUES (${input.appointment_id}, ${input.kind}, ${input.note}, ${input.taken_at}, ${input.mime_type}, ${input.file_name}, ${input.size_bytes}, ${input.data_base64})
+    RETURNING id, appointment_id, kind, note, taken_at, mime_type, file_name, size_bytes, created_at
+  `;
+  return row<PatientImage>(rows as unknown[]) as PatientImage;
+}
+
+export async function listPatientImages(appointmentId: number) {
+  await init();
+  const rows = await getSql()`
+    SELECT id, appointment_id, kind, note, taken_at, mime_type, file_name, size_bytes, created_at
+    FROM patient_images WHERE appointment_id = ${appointmentId}
+    ORDER BY created_at DESC, id DESC
+  `;
+  return rows as PatientImage[];
+}
+
+export async function getPatientImage(id: number) {
+  await init();
+  const rows = await getSql()`SELECT id, appointment_id, kind, note, taken_at, mime_type, file_name, size_bytes, data_base64, created_at FROM patient_images WHERE id=${id} LIMIT 1`;
+  return row<PatientImage & { data_base64: string }>(rows as unknown[]);
+}
+
+export async function deletePatientImage(id: number) {
+  await init();
+  await getSql()`DELETE FROM patient_images WHERE id=${id}`;
 }

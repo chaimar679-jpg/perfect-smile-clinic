@@ -30,18 +30,18 @@ export default function SiteHeader() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled ? "border-b border-teal-900/5 bg-cream/85 shadow-sm backdrop-blur-xl" : "bg-transparent"
+        scrolled ? "border-b border-brand-100 bg-white/90 shadow-sm backdrop-blur-xl" : "bg-transparent"
       }`}
     >
       <div className="container-x flex h-[76px] items-center justify-between gap-4">
         <Link href="/" className="group flex items-center gap-3">
-          <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-teal-800 text-white shadow-card transition-transform group-hover:-rotate-6">
+          <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-card transition-transform group-hover:-rotate-6">
             <Smile className="h-6 w-6" strokeWidth={2.2} />
-            <span className="absolute -end-1 -top-1 h-3 w-3 rounded-full border-2 border-cream bg-gold-400" />
+            <span className="absolute -end-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-brand-300" />
           </span>
           <span className="leading-tight">
             <span className="block text-lg font-black tracking-tight text-ink">{clinic.name}</span>
-            <span className="block text-[10px] font-bold tracking-[0.18em] text-teal-600/80">
+            <span className="block text-[10px] font-bold tracking-[0.18em] text-brand-600/80">
               {t("hero.badge").split("·")[0].trim().toUpperCase()}
             </span>
           </span>
@@ -52,7 +52,7 @@ export default function SiteHeader() {
             <Link
               key={l.href}
               href={l.href}
-              className="rounded-full px-4 py-2 text-sm font-bold text-teal-900/70 transition hover:bg-teal-50 hover:text-teal-800"
+              className="rounded-full px-4 py-2 text-sm font-bold text-ink/70 transition hover:bg-brand-50 hover:text-brand-700"
             >
               {t(l.key)}
             </Link>
@@ -70,7 +70,7 @@ export default function SiteHeader() {
           </Link>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-teal-900/10 bg-white text-teal-800 lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-100 bg-white text-brand-700 lg:hidden"
             aria-label="Menu"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -79,14 +79,14 @@ export default function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-teal-900/5 bg-cream/95 px-5 py-4 backdrop-blur-xl lg:hidden">
+        <div className="border-t border-brand-100 bg-white/95 px-5 py-4 backdrop-blur-xl lg:hidden">
           <div className="container-x flex flex-col gap-1">
             {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                className="rounded-2xl px-4 py-3 text-sm font-bold text-teal-900/80 hover:bg-teal-50"
+                className="rounded-2xl px-4 py-3 text-sm font-bold text-ink/80 hover:bg-brand-50"
               >
                 {t(l.key)}
               </Link>

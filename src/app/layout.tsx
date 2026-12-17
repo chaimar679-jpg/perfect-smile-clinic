@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n";
+import { clinic } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Perfect Smile | عيادة طب الأسنان — زرالدة",
+  title: "Perfect Smile dental clinic | Zéralda – Algeria",
   description:
-    "عيادة بيرفكت سمايل لطب الأسنان بزرالدة، الجزائر. احجز موعدك أونلاين، تابع حالته، وتواصل معنا مباشرة.",
-  keywords: ["طبيب اسنان", "زرالدة", "Perfect Smile", "حجز موعد", "clinique dentaire"],
+    "Perfect Smile dental clinic in Zéralda, Algeria. Book your dental appointment online and contact us directly on WhatsApp.",
+  keywords: ["dentist Zeralda", "Perfect Smile dental clinic", "عيادة أسنان زرالدة", "clinique dentaire Zéralda"],
   openGraph: {
-    title: "Perfect Smile Dental Clinic",
-    description: "ابتسامتك هي سر جمالك — احجز موعدك الآن",
+    title: "Perfect Smile dental clinic",
+    description: "Your smile is your best accessory — Book your visit in Zéralda, Algeria.",
     type: "website",
     locale: "ar_DZ",
   },

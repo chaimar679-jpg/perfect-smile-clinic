@@ -9,13 +9,13 @@ import LanguageSwitcher from "./LanguageSwitcher";
 export default function SiteFooter() {
   const { t, lang } = useLang();
   return (
-    <footer className="relative overflow-hidden bg-ink pt-16 text-white">
-      <div className="pointer-events-none absolute -start-24 -top-40 h-96 w-96 rounded-full bg-teal-600/20 blur-3xl" />
-      <div className="pointer-events-none absolute -end-20 bottom-0 h-80 w-80 rounded-full bg-gold-500/10 blur-3xl" />
+    <footer className="relative overflow-hidden bg-[#25212A] pt-16 text-white">
+      <div className="pointer-events-none absolute -start-24 -top-40 h-96 w-96 rounded-full bg-brand-500/20 blur-3xl" />
+      <div className="pointer-events-none absolute -end-20 bottom-0 h-80 w-80 rounded-full bg-brand-300/10 blur-3xl" />
       <div className="container-x relative grid gap-10 pb-10 md:grid-cols-3">
         <div>
           <div className="mb-5 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-gold-300">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-brand-200">
               <Smile className="h-6 w-6" />
             </span>
             <div>
@@ -36,7 +36,7 @@ export default function SiteFooter() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={s.label}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:border-gold-400/50 hover:bg-gold-400/15 hover:text-gold-300"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:border-gold-400/50 hover:bg-gold-400/15 hover:text-brand-200"
               >
                 <s.icon className="h-4 w-4" />
               </a>
@@ -45,26 +45,25 @@ export default function SiteFooter() {
         </div>
 
         <div>
-          <h3 className="mb-5 text-sm font-black text-gold-300">{t("footer.quick")}</h3>
+          <h3 className="mb-5 text-sm font-black text-brand-200">{t("footer.quick")}</h3>
           <div className="grid gap-3 text-sm text-white/60">
             <Link href="/" className="hover:text-white">{t("nav.home")}</Link>
             <Link href="/#about" className="hover:text-white">{t("nav.about")}</Link>
             <Link href="/#services" className="hover:text-white">{t("nav.services")}</Link>
             <Link href="/book" className="hover:text-white">{t("nav.book")}</Link>
             <Link href="/track" className="hover:text-white">{t("nav.track")}</Link>
-            <Link href="/admin" className="hover:text-white">{t("nav.admin")}</Link>
           </div>
         </div>
 
         <div>
-          <h3 className="mb-5 text-sm font-black text-gold-300">{t("contact.title")}</h3>
+          <h3 className="mb-5 text-sm font-black text-brand-200">{t("contact.title")}</h3>
           <div className="space-y-4 text-sm text-white/60">
             <p className="flex gap-3 leading-7">
-              <MapPin className="mt-1 h-4 w-4 shrink-0 text-gold-400" />
+              <MapPin className="mt-1 h-4 w-4 shrink-0 text-brand-300" />
               {localized(clinic.address, lang)}
             </p>
             <a href={`tel:${clinic.phoneRaw}`} className="flex gap-3 hover:text-white" dir="ltr">
-              <Phone className="h-4 w-4 shrink-0 text-gold-400" />
+              <Phone className="h-4 w-4 shrink-0 text-brand-300" />
               {clinic.phoneDisplay}
             </a>
           </div>
@@ -74,7 +73,7 @@ export default function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="container-x flex flex-wrap items-center justify-between gap-3 py-5 text-[11px] text-white/40">
           <span>© {new Date().getFullYear()} {clinic.name}. {t("footer.rights")}.</span>
-          <span>Zéralda · Alger, Algérie</span>
+          <span>Zéralda – Algeria</span>
         </div>
       </div>
     </footer>
