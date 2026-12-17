@@ -1,90 +1,58 @@
-# Perfect Smile — موقع حجز مواعيد ذكي لعيادة طب الأسنان
+# Perfect Smile dental clinic — Website
 
-موقع عربي/فرنسي/إنجليزي (RTL افتراضياً) لعيادة **Perfect Smile** بزرالدة، الجزائر.
-يشمل قسم الزبون (تعريف بالعيادة، الخدمات، فيديوهات تيك توك، حجز موعد، تتبع الموعد)
-وقسم الطبيب (تأكيد/إلغاء/إتمام الطلبات، حظر أوقات، إرسال تأكيد واتساب).
+A premium dental clinic website (Next.js + Vercel + Neon Postgres) with online booking and a private doctor panel.
 
-**جاهز للنشر المجاني 24/7:** Vercel (الاستضافة) + Neon Postgres (قاعدة بيانات حقيقية).
+## Official clinic info (configured)
+- Name: **Perfect Smile dental clinic**
+- Location: **Zéralda – Algeria**
+- Google Maps: https://maps.app.goo.gl/KLFkwbA4af4ckzAk9
+- WhatsApp (notifications): **+213550252326**
 
-## المتطلبات
+## Features
+- Premium responsive UI (mobile-first) with official brand colors.
+- Online booking with date/time slots and conflict prevention.
+- Appointment tracking by reference + phone.
+- Private doctor panel (custom secret path, not `/admin`) with password login.
+- New booking alerts in doctor panel (polling, unread counter, optional sound).
+- Automatic WhatsApp notification to clinic number on new booking via **WhatsApp Business Cloud API** (official). Booking is always saved even if WhatsApp fails; notification status is recorded with retry.
+- Doctor-only medical image management (upload/list/delete) protected by server-side auth. No patient upload.
+- Appointments ordered by day/time in the dashboard.
 
-- Node.js 18+ (موصى به 20+)
-- قاعدة بيانات Postgres (Neon مجاناً) عبر متغير البيئة `DATABASE_URL`
+## Security notes
+- Admin path is configurable via `ADMIN_PATH` (do not use common names).
+- Admin APIs require a signed HTTP-only session cookie.
+- Login has basic rate limiting and supports strong password via env.
+- Patient image upload is not exposed; doctor image upload endpoints require admin session and validate file type/size.
+- Keep API keys in environment variables only.
 
-## التشغيل محلياً
-
-1. ثبّت الاعتماديات:
-   ```powershell
+## Setup
+1. Install deps:
+   ```bash
    npm install
    ```
-2. أنشئ ملف `.env.local` (أو عدّل الموجود) وضع فيه:
-   ```env
-   DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
-   DOCTOR_PASSWORD=كلمة-مرور-قوية
-   SESSION_SECRET=نص-عشوائي-طويل-جداً
+2. Copy env:
+   ```bash
+   cp .env.example .env.local
    ```
-   > للحصول على `DATABASE_URL` مجاناً: أنشئ قاعدة بيانات على https://neon.tech (Free tier) وانسخ connection string.
-3. شغّل الموقع:
-   ```powershell
+3. Set `DATABASE_URL`, `DOCTOR_PASSWORD`, `SESSION_SECRET`, `ADMIN_PATH`.
+4. (Optional) Configure WhatsApp Cloud API env vars for automatic notifications.
+5. Run:
+   ```bash
    npm run dev
    ```
-4. افتح `http://localhost:3000`
 
-لوحة الطبيب: `http://localhost:3000/admin/login`
+## WhatsApp automatic notifications
+The app calls the official WhatsApp Cloud API (`graph.facebook.com`) when a new booking is created.
+Required env vars:
+- `WHATSAPP_ACCESS_TOKEN`
+- `WHATSAPP_PHONE_NUMBER_ID`
+- `WHATSAPP_NOTIFY_TO` (default 213550252326)
 
-> الجداول (`appointments`, `blocked_slots`) تُنشأ تلقائياً عند أول تشغيل.
+If these are missing, the booking is still saved and the notification is marked as `skipped` (visible in panel).
 
-## النشر المجاني (Vercel + Neon) — يعمل 24/7
+## Doctor panel
+Open the path you set in `ADMIN_PATH` (example: `/ps-7k9v2q-access`).
+Do not share this link publicly. Change it anytime in env.
 
-1. ارفع مجلد المشروع إلى GitHub (مستودع جديد).
-2. ادخل https://vercel.com وسجّل بحساب GitHub، ثم **Add New → Project** واستورد المستودع.
-3. من صفحة المشروع في Vercel: **Storage** (أو Integrations) → أنشئ/اربط **Neon Postgres** (الخطة المجانية). هذا يضيف `DATABASE_URL` تلقائياً.
-4. في **Settings → Environment Variables** أضف:
-   - `DOCTOR_PASSWORD` = كلمة مرور الطبيب (قوية)
-   - `SESSION_SECRET` = قيمة عشوائية طويلة
-5. اضغط **Deploy**. ستحصل على رابط دائم مثل `https://your-project.vercel.app` يعمل 24/7.
-
-ملاحظات:
-- لا حاجة لتشغيل أوامر migration يدوياً؛ الجداول تُنشأ تلقائياً.
-- كلمة المرور تُخزّن كمتغير بيئة (ليست في الكود).
-
-## الصفحات
-
-| الصفحة | الوصف |
-|---|---|
-| `/` | الرئيسية: نبذة، خدمات، فيديوهات، تواصل |
-| `/book` | نموذج الحجز مع أوقات متاحة آلياً |
-| `/track` | تتبع حالة الموعد بالمرجعية + الهاتف |
-| `/admin/login` | دخول الطبيب |
-| `/admin` | لوحة إدارة المواعيد والأوقات المحجوبة |
-
-## المميزات الذكية
-
-- أوقات متاحة تُحسب آلياً حسب السعة (مريضان لكل نصف ساعة) والأوقات المقفلة.
-- منع الحجز المزدوج ومنع التواريخ الماضية.
-- رقم مرجعي فريد لكل طلب + رابط واتساب جاهز للتأكيد.
-- تتبع حالة الموعد من طرف المريض.
-- لوحة الطبيب تعرض الإحصائيات والبحث والتصفية وإرسال رسالة واتساب للمريض.
-- تبديل لغة عربي / FR / EN مع اتجاه RTL/LTR تلقائي.
-- قاعدة بيانات **Postgres (Neon)** حقيقية ودائمة — مناسبة للنشر على Vercel.
-
-## تعديل المحتوى
-
-كل بيانات العيادة (الاسم، الهاتف، العنوان، السوشيال، الخدمات، الفيديوهات) في:
-`src/lib/content.ts`
-
-النصوص المترجمة في: `src/lib/i18n.tsx`
-
-## المعلومات التي جُمعت من صفحاتكم
-
-- الاسم: Perfectosmile Dentalclinic / Perfect Smile Dental Clinic
-- الهاتف: `+213 550 25 23 26` (من فيسبوك وخرائط جوجل)
-- الموقع: PR6V+W9V، مركز الشارع، ميلادي موسى وسط، زرالدة، الجزائر
-- ساعات العمل (خرائط جوجل): 09:00–22:00 يومياً
-- تقييم خرائط جوجل: 4.7/5 (58 تقييماً)
-- فيسبوك: 6.1K متابع · تيك توك: 64.6K متابع / 167.9K إعجاب · إنستغرام: 244 متابع
-- شعار تيك توك: «ابتسامتك هي سر جمالك ✨🦷 — احجز موعدك الآن»
-
-> ملاحظة: صور العيادة المستخدمة حالياً مأخوذة من ملفاتكم العامة (Google Maps / TikTok).
-> يمكن استبدالها بصور عالية الجودة في `public/images/`.
-> بطاقات الفيديو تفتح فيديوهات تيك توك الأصلية عند النقر (تجنّبنا التضمين المباشر لأن تيك توك يقيّد الطلبات في بعض المناطق).
+## Notes
+- This project stores medical images as private DB blobs served only through an authenticated doctor endpoint (no public URLs). For production at scale, move to private object storage with signed URLs.
